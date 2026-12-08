@@ -1,25 +1,12 @@
 # Requirements
 
-Versions in brackets are the ones on the development PC (December 2026), not tested minimums.
-
-## To build the app
-
-| Requirement | Notes |
-| --- | --- |
-| Windows 11 | Apps the tool uploads are set to require Windows 11 24H2 or later on target devices |
-| Visual Studio (Community 2026, 18.12) | With the **WinUI application development** workload (`Microsoft.VisualStudio.Workload.Universal`) |
-| VS extension: Single-project MSIX Packaging Tools (1.7) | Packaging support for the single-project app |
-| VS extension: Windows App SDK C# VS Templates | Only needed to create new WinUI items from templates |
-| .NET SDK 10 or later (11.0.100) | The projects target .NET 10, so running the tests also needs the .NET 10 runtime |
-| Windows Developer Mode | To run the packaged app from Visual Studio |
-| Internet access to nuget.org | Windows App SDK, Windows SDK Build Tools, xUnit and the WiX 5 toolset (for the MSI) are restored from NuGet |
-
-Visual Studio is optional if you only build from the command line with the .NET SDK.
+What you need to run Application Manager for Intune and upload to Intune. Versions in brackets are the ones on the development PC (December 2026), not tested minimums.
 
 ## To run the app
 
 | Requirement | Notes |
 | --- | --- |
+| Windows 11 | Apps the tool uploads are set to require Windows 11 24H2 or later on target devices |
 | Windows PowerShell 5.1 | Part of Windows; the app calls it for module work |
 | PSAppDeployToolkit module 4.1.8 | The app offers to install it |
 | IntuneWinAppUtil.exe (Microsoft Win32 Content Prep Tool) | The app offers to download it |
