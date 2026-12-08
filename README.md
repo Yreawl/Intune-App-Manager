@@ -26,6 +26,11 @@ then helps you look after it for the rest of its life.
 
 Less hand-building, fewer mistakes, and packages your whole team can recognise.
 
+> **Beta.** Application Manager for Intune is currently in beta. Some features are still being tested, so try
+> new versions with a DEV group or on a test tenant first. While it is in beta the installer and binaries are
+> not code-signed, so Windows SmartScreen may warn you when you run the MSI. Feedback and bug reports are
+> welcome as issues.
+
 ## Why
 
 I have wanted to simplify application management for years, since the days of SCCM. I knew most of it could be
