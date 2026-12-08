@@ -457,17 +457,6 @@ Not yet tested:
 
 See [REQUIREMENTS.md](REQUIREMENTS.md).
 
-## Building
-
-Requires the .NET 10 SDK or later. Running the packaged app needs Windows Developer Mode.
-
-What you need to build is in `docs/BUILD-REQUIREMENTS.md`, which is in the development repository only.
-
-```powershell
-dotnet build Intune-AppBuilderUI.csproj -p:Platform=x64
-dotnet test Tests/Tests.csproj
-```
-
 ## Support
 
 If you enjoy this you can support it on [Ko-fi](https://ko-fi.com/thawmark).
