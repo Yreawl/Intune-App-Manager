@@ -344,41 +344,23 @@ is none. The PSADT script author is the same.
 Once saved or tested, the tenant and client ID show only their first 6 characters; **Change** replaces
 one. Both are encrypted in the settings file, so only the same user on the same computer can read them.
 
-## Installer
-
-`.\build-installer.ps1` builds `releases\ApplicationManagerForIntune-<version>-x64.msi`. It is self-contained, so
-the target needs no .NET, Windows App SDK or Developer Mode. The version comes from `<Version>` in
-`Intune-AppBuilderUI.csproj`; keep `Package.appxmanifest` in step. The MSI is not signed.
-
-One MSI covers both scopes. Run interactively, it asks **Everyone** (the default) or **Just me**.
-
-| Scope | Silent install | Folder |
-| --- | --- | --- |
-| All users (default, elevated) | `msiexec /i <msi> /qn` | `%ProgramFiles%\T.G.L\Application Manager for Intune` |
-| Current user | `msiexec /i <msi> /qn ALLUSERS=2 MSIINSTALLPERUSER=1` | `%LocalAppData%\Programs\T.G.L\Application Manager for Intune` |
-
-Uninstall from **Installed apps**, or with `msiexec /x <msi> /qn`. Settings in
-`%APPDATA%\Intune-AppBuilderUI` are kept. A newer MSI replaces an older one in the same scope; to change
-scope, uninstall first. Windows Installer ignores the fourth version number, so an older build with the
-same first three also replaces a newer one. IntuneWinAppUtil is not included.
-
-An all-users install also gets `PSAppDeployToolkit` and `IntuneWin32App` from the PowerShell Gallery for
-every user, if they are not there already. This needs internet access; a failure does not fail the
-install. See `%SystemRoot%\Logs\Software\ApplicationManagerForIntune-modules.log`. Uninstall leaves the modules.
-
 ## Tests pending
 
-Tested and working: the **Store app** tab, WIM installs, **Use dummy** and large uploads (the longest can
-still need a [manual upload](#very-large-apps)).
+Tested and working: the **Store app** tab, **Update existing** (including **Create copy**), **Promote**,
+WIM installs, **Use dummy** and large uploads (the longest can still need a [manual upload](#very-large-apps)).
 
 Not yet tested:
 
 - [ ] Steps from an older version: the preview, the result on a device, and the MSI product code and WIM
       mount folder updates
-- [ ] **Create copy** on **Update existing**, including the red highlighting
 - [ ] Restart and deferral on a device
 - [ ] Upload with dependencies
-- [ ] **Promote**: install counts and **Back to DEV**
+
+## To do
+
+- [ ] Automated group creation for new apps
+- [ ] Read the install details (installer, silent arguments) from older PSAppDeployToolkit packages, as part
+      of **Create copy**
 
 ## Version history
 
