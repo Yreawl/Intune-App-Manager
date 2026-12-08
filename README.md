@@ -459,4 +459,16 @@ See [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Support
 
+### Getting help
+
+Raise an [issue](https://github.com/Yreawl/Intune-App-Manager/issues) and say what you did, what you
+expected and what happened. Where you can, attach the log file from the day it happened: press **Open logs**,
+or find it in `C:\ProgramData\T.G.L\Application Manager for Intune\Logs`. It has the full error and where
+it happened. Tokens are removed and the tenant and client ID are masked, but the log still has app names and
+folder paths, so read it first and take out anything you do not want to share.
+
+### Supporting the project
+
+[![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/thawmark)
+
 If you enjoy this you can support it on [Ko-fi](https://ko-fi.com/thawmark).
