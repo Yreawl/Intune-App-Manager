@@ -41,8 +41,7 @@ lifecycle: package it, publish it, update it and promote it, all in one place.
 ## About
 
 Application Manager for Intune (project name Intune-AppBuilderUI) is a standalone WinUI 3 app that
-packages applications for Microsoft Intune with PSAppDeployToolkit and manages them afterwards. Its
-app-building part reproduces the Intune-AppBuilder PowerShell module and does not depend on it.
+packages applications for Microsoft Intune with PSAppDeployToolkit and manages them afterwards.
 
 ## What it does
 
@@ -289,9 +288,7 @@ Older versions are not used.
 ## Create the app registration in Entra ID
 
 Everything that talks to Intune needs an app registration. It is set up once per tenant, by someone who can
-register apps and grant admin consent. The settings follow those used by the Intune-AppBuilder PowerShell
-module; the module's repository is
-[ModernWorkplaceTools](https://github.com/Yreawl/ModernWorkplaceTools) (private, so you need access to it).
+register apps and grant admin consent.
 
 1. In the [Microsoft Entra admin center](https://entra.microsoft.com), go to **App registrations** and
    choose **New registration**.
@@ -447,8 +444,6 @@ Not yet tested:
 
 ### 1.1.1.15
 
-The version numbering starts here: the PowerShell module's 0.1.1.14 plus one, with a leading 1.
-
 - MSI installer under `The Giggling Lizard`, for all users (default) or the current user, with uninstall.
   All-users installs also get the PowerShell modules.
 - `PSAppDeployToolkit` fixed at 4.1.8 and `IntuneWin32App` at 1.5.0, with a warning for newer versions.
@@ -461,10 +456,6 @@ The version numbering starts here: the PowerShell module's 0.1.1.14 plus one, wi
 - App building with PSADT, script editing before packaging, and Intune upload with a connection test.
 - MSI inspection: install type, silent arguments, shortcut detection rules and a prerequisite report.
 - Giggling Lizard branding, `DEV: ` prefix on new uploads, and `IntuneWin32App` made optional.
-
-## Not yet ported
-
-`DetectionRules.xml` and AppData lookups. MSU and AppInstaller files are no longer offered on **New app**.
 
 ## Requirements
 
