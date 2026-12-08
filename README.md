@@ -26,6 +26,13 @@ then helps you look after it for the rest of its life.
 
 Less hand-building, fewer mistakes, and packages your whole team can recognise.
 
+## Why
+
+I have wanted to simplify application management for years, since the days of SCCM. I knew most of it could be
+done with PowerShell, but scripts alone are hard to hand to a team and easy to get subtly different. I wanted a
+nice, simple interface that anyone can use to keep packages consistent and to look after an app's whole
+lifecycle: package it, publish it, update it and promote it, all in one place.
+
 ## About
 
 Application Manager for Intune (project name Intune-AppBuilderUI) is a standalone WinUI 3 app that
