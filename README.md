@@ -361,8 +361,9 @@ Not yet tested:
 ## To do
 
 - [ ] Automated group creation for new apps
-- [ ] Read the install details (installer, silent arguments) from older PSAppDeployToolkit packages, as part
-      of **Create copy**
+- [ ] Import from similar apps: when an installer is chosen, find apps with the same name in the root,
+      including older PSAppDeployToolkit packages, and offer their steps, install details and Intune settings
+      such as detection rules
 
 ## Version history
 
