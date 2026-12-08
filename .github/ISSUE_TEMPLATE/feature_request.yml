@@ -1,0 +1,41 @@
+name: Feature request
+description: Suggest something new or a change to how it works
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Please check the To do list in the README first, as it may already be planned.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part is it about
+      options:
+        - New app
+        - Store app
+        - Update existing
+        - Promote
+        - Upload to Intune
+        - Packaging (PSAppDeployToolkit)
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: The problem or the job that is hard today.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like to happen
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Anything else you have tried
+      description: Workarounds or other ways you have thought of.
