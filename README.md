@@ -346,13 +346,15 @@ one. Both are encrypted in the settings file, so only the same user on the same 
 
 ## Tests pending
 
-Tested and working: the **Store app** tab, **Update existing** (including **Create copy**), **Promote**,
-WIM installs, **Use dummy** and large uploads (the longest can still need a [manual upload](#very-large-apps)).
+Tested and working: the **Store app** tab, **Update existing** (repackaging with the new PSADT code to make
+a new `.intunewin`), **Promote**, WIM installs, **Use dummy** and large uploads (the longest can still need a [manual upload](#very-large-apps)).
 
 Not yet tested:
 
 - [ ] Steps from an older version: the preview, the result on a device, and the MSI product code and WIM
       mount folder updates
+- [ ] **Create copy** on **Update existing**, including the red highlighting
+- [ ] Updating the binary on **Update existing**
 - [ ] Restart and deferral on a device
 - [ ] Upload with dependencies
 
