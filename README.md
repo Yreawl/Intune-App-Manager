@@ -4,6 +4,15 @@
 
 [![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/thegigglinglizard)
 
+> [!WARNING]
+> # BETA
+> **Application Manager for Intune is currently in beta.** Some features are still being tested, so try new
+> versions with a DEV group or on a test tenant first.
+>
+> The installer and binaries are not code-signed yet, so Windows SmartScreen may warn you when you run the MSI.
+>
+> Feedback and bug reports are welcome as [issues](https://github.com/Yreawl/Intune-App-Manager/issues).
+
 Application Manager for Intune takes the repetitive work out of application packaging. Point it at an
 installer and it builds a consistent, ready-to-deploy PSAppDeployToolkit package, uploads it to Intune,
 then helps you look after it for the rest of its life.
@@ -27,11 +36,6 @@ then helps you look after it for the rest of its life.
   needs you.
 
 Less hand-building, fewer mistakes, and packages your whole team can recognise.
-
-> **Beta.** Application Manager for Intune is currently in beta. Some features are still being tested, so try
-> new versions with a DEV group or on a test tenant first. While it is in beta the installer and binaries are
-> not code-signed, so Windows SmartScreen may warn you when you run the MSI. Feedback and bug reports are
-> welcome as issues.
 
 ## Why
 
