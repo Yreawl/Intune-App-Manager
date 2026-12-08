@@ -40,6 +40,11 @@ done with PowerShell, but scripts alone are hard to hand to a team and easy to g
 nice, simple interface that anyone can use to keep packages consistent and to look after an app's whole
 lifecycle: package it, publish it, update it and promote it, all in one place.
 
+Any decent admin can build an app, and that was never the question. This tool saves the time spent on the
+grunt work: the same folder structure, script tweaks, upload steps and chasing of an app from test to live.
+There will always be apps that need more advanced, hands-on work. It is not meant to replace that skill. It
+takes care of the routine so your time goes on the apps that need you.
+
 ## About
 
 Application Manager for Intune (project name Intune-AppBuilderUI) is a standalone WinUI 3 app that
