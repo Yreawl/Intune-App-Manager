@@ -38,6 +38,17 @@ The **New app** tab builds a package from an installer; [Store app](#store-app) 
 Store; [Update existing](#update-existing) reworks one you already have; [Promote](#promote) moves apps from DEV to UAT to Live. See
 [Version history](#version-history) for what changed when.
 
+![The New app tab: choose a source folder and installer, check the details, then build the package](docs/images/new-app.png)
+
+<details>
+<summary>More screens: Store app, Update existing, Promote</summary>
+
+![The Store app tab](docs/images/store-app.png)
+![The Update existing tab](docs/images/update-existing.png)
+![The Promote tab](docs/images/promote.png)
+
+</details>
+
 - Pick a source folder and installer (EXE, MSI, or a
   [WIM](#wim-files)); Store packages have the [Store app](#store-app) tab. The app starts with none selected
 - Save target settings in `%APPDATA%\Intune-AppBuilderUI\Settings.json` (tenant and client ID encrypted)
