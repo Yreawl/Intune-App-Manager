@@ -463,3 +463,9 @@ Requires the .NET 10 SDK or later. Running the packaged app needs Windows Develo
 dotnet build Intune-AppBuilderUI.csproj -p:Platform=x64
 dotnet test Tests/Tests.csproj
 ```
+
+## Support
+
+[![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/thawmark)
+
+If you enjoy this you can support it on [Ko-fi](https://ko-fi.com/thawmark).
