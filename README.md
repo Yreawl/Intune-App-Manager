@@ -2,6 +2,8 @@
 
 **From installer to Intune, and all the way to Live, in one place.**
 
+[![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/thawmark)
+
 Application Manager for Intune takes the repetitive work out of application packaging. Point it at an
 installer and it builds a consistent, ready-to-deploy PSAppDeployToolkit package, uploads it to Intune,
 then helps you look after it for the rest of its life.
@@ -465,7 +467,5 @@ dotnet test Tests/Tests.csproj
 ```
 
 ## Support
-
-[![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/thawmark)
 
 If you enjoy this you can support it on [Ko-fi](https://ko-fi.com/thawmark).
