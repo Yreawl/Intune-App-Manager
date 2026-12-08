@@ -138,8 +138,9 @@ offered after **Update to PSADT 4.1.8** on an older version 4 package.
 - Covers what is written under each `Perform ... tasks here` line: pre-install, install, post-install and
   the three uninstall phases, plus SupportFiles the new package does not have.
 - The installer file name, version, MSI product code and WIM mount folder are updated to the new ones.
-- A preview shows the new script's steps beside the proposed ones. Nothing is written unless you press
-  **Use ticked**; **Keep the new script** leaves it as it is.
+- A preview lists each phase with the new script's steps and the older version's steps side by side. Tick
+  the phases you want to bring across and press **Use ticked** to write them. Press **Keep the new script**
+  to leave the new script as it is. Nothing is changed until you press **Use ticked**.
 - A phase starts unticked if the installer type changed (Install), or if using it would remove lines the new
   script already has, such as a WIM mount or restart prompt. A ticked phase replaces the whole phase.
 - Things to check are listed and logged: lines still naming the old version, files missing from the new
@@ -215,6 +216,14 @@ are logged to `C:\ProgramData\T.G.L\Application Manager for Intune\Logs`, one fi
 kept for 30 days. **Open logs** under the output box shows the folder. Tokens are removed and the tenant and
 client ID are masked. Other users of the computer may be able to read these files, which include app names
 and folder paths.
+
+## Reporting a problem
+
+Raise an [issue](https://github.com/Yreawl/Intune-App-Manager/issues) and say what you did, what you
+expected and what happened. Where you can, attach the log file from the day it happened: press **Open logs**,
+or find it in `C:\ProgramData\T.G.L\Application Manager for Intune\Logs`. It has the full error and where
+it happened. Tokens are removed and the tenant and client ID are masked, but the log still has app names and
+folder paths, so read it first and take out anything you do not want to share.
 
 ## Progress
 
