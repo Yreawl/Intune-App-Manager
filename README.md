@@ -56,23 +56,27 @@ packages applications for Microsoft Intune with PSAppDeployToolkit and manages t
 
 ## What it does
 
-The **New app** tab builds a package from an installer; [Store app](#store-app) builds one from the Microsoft
-Store; [Update existing](#update-existing) reworks one you already have; [Promote](#promote) moves apps from DEV to UAT to Live. See
+The tabs are **Create**, **Copy**, **Update** and **Manage**. On **Create**, the **App type** box chooses
+**Standard App**, which builds a package from an installer, or [Store App](#store-app), which builds one from the
+Microsoft Store; the form changes to match. [Copy](#copy) makes a new version of a package you have;
+[Update](#update) reworks one you already have; [Manage](#promote) moves apps from DEV to UAT to Live. See
 [Version history](#version-history) for what changed when.
 
-![The New app tab: choose a source folder and installer, check the details, then build the package](docs/images/new-app.png)
+![The Create tab with Standard App: choose a source folder and installer, check the details, then build the package](docs/images/new-app.png)
 
 <details>
-<summary>More screens: Store app, Update existing, Promote</summary>
+<summary>More screens: Store App, Update, Manage</summary>
 
-![The Store app tab](docs/images/store-app.png)
-![The Update existing tab](docs/images/update-existing.png)
-![The Promote tab](docs/images/promote.png)
+![Create with Store App](docs/images/store-app.png)
+![The Update tab](docs/images/update-existing.png)
+![The Manage tab](docs/images/promote.png)
 
 </details>
 
+*The screenshots were taken before the tabs were renamed, so they show the old tab names.*
+
 - Pick a source folder and installer (EXE, MSI, or a
-  [WIM](#wim-files)); Store packages have the [Store app](#store-app) tab. The app starts with none selected
+  [WIM](#wim-files)); Store packages have the [Store App](#store-app) type. The app starts with none selected
 - Save target settings in `%APPDATA%\Intune-AppBuilderUI\Settings.json` (tenant and client ID encrypted)
 - Detect vendor, product name and version, all editable
 - Preview without writing anything, then build `<root>\<target>\<vendor>\<product>\<version>` and the
@@ -109,7 +113,7 @@ source size.
 
 ## Very large apps
 
-When **New app** uploads a source folder over 10 GB, **Use dummy** is offered beside **Build intunewin**.
+When **Create** (Standard App) uploads a source folder over 10 GB, **Use dummy** is offered beside **Build intunewin**.
 Very large uploads can fail; with it ticked:
 
 1. The app is created with a dummy package: an untouched PSADT template.
@@ -117,7 +121,7 @@ Very large uploads can fail; with it ticked:
 3. Only then is the app assigned.
 
 If step 2 fails, the app is left unassigned and may still have the dummy package: do not promote it, and
-upload the real package from **Update existing**.
+replace the package file by hand in the Intune portal. A popup with an OK button tells you when this happens.
 
 **Expect to finish some by hand.** An upload that takes too long can still fail, even with **Use dummy**.
 Then replace the package file on the dummy app in the Intune portal, with the `.intunewin` from the app's
@@ -125,7 +129,7 @@ Then replace the package file on the dummy app in the Intune portal, with the `.
 
 ## Store app
 
-The **Store app** tab searches the Microsoft Store, then downloads the chosen app and its framework
+On the **Create** tab, choose **Store App** in the **App type** box. It searches the Microsoft Store, then downloads the chosen app and its framework
 dependencies for x64, arm64 or x86, packages it and, if ticked, uploads it. It uses Microsoft's Store and
 Windows Update services directly. Win32 Store listings cannot be downloaded.
 
@@ -135,61 +139,97 @@ network that blocks it still works.
 
 - Intune shows the Store listing's name. Detection and uninstall use the package's own name.
 - Tick **System**, **User** or both. Both makes two apps; the user one's name ends in `-user`.
-- There is no pause to edit the script. To change it afterwards, use **Update existing**.
+- There is no pause to edit the script. To change it afterwards, use **Update**.
 - When uploading, the package's logo is saved to the icons folder, unless an image there already has the app's
   or vendor's name (`<app name>-user.png` for the user app).
 
-## Steps from an older version
+## Import from an earlier version
 
-When a new package is built and an earlier version of the app sits beside it
-(`<root>\<target>\<vendor>\<product>\<version>`), the steps from the newest earlier one are offered at the
-pause. **Steps from an older version** picks a different folder, or shows the offer again. It is also
-offered after **Update to PSADT 4.1.8** on an older version 4 package.
+When a new package is prepared, the target root is searched for earlier packages of the same app, matched on
+the **app name only** (a different vendor, or a folder layout that does not follow the root's, does not hide
+one). PSAppDeployToolkit 3 packages are included. When uploading, apps in Intune with the same name are
+offered too. **Import from an earlier version** shows the offer again, and **Import from a folder instead**
+picks a package by hand. It is also offered after **Create as PSADT 4.1.8** on the Copy tab, for an older version 4 package,
+as the older version's steps.
 
-- Covers what is written under each `Perform ... tasks here` line: pre-install, install, post-install and
-  the three uninstall phases, plus SupportFiles the new package does not have.
-- The installer file name, version, MSI product code and WIM mount folder are updated to the new ones.
-- A preview lists each phase with the new script's steps and the older version's steps side by side. Tick
-  the phases you want to bring across and press **Use ticked** to write them. Press **Keep the new script**
-  to leave the new script as it is. Nothing is changed until you press **Use ticked**.
-- A phase starts unticked if the installer type changed (Install), or if using it would remove lines the new
-  script already has, such as a WIM mount or restart prompt. A ticked phase replaces the whole phase.
-- Things to check are listed and logged: lines still naming the old version, files missing from the new
-  `Files`, and changes elsewhere in the old script, which are not carried over.
+You choose the package and the Intune app, then see everything that could be brought over, as tick boxes
+under headings. Nothing is changed unless it is ticked and you press **Import ticked**.
+
+- **Steps:** each phase under a `Perform ... tasks here` line, side by side with the new script's, plus
+  custom functions the new script lacks. The installer file name, version, MSI product code and WIM mount
+  folder are updated. A phase starts unticked if the installer type changed, or if it would remove lines the
+  new script already has, such as a WIM mount or restart prompt.
+- **Install details:** settings of the install session that the steps do not cover, such as
+  `AppProcessesToClose` and the exit codes. `RequireAdmin` starts unticked, as it follows the install
+  context you chose. For a PSADT 3 package, the install and uninstall commands are shown for you to check.
+- **Files:** SupportFiles and extra files in `Files` that the new package lacks (never overwriting), and,
+  unticked, differing `Assets` and edited `Config` and `Strings` files (the new ones are kept in
+  `Documentation\import-backup`).
+- **Intune settings** (from the app in Intune): description, detection rule, requirements, return codes and
+  logo. The detection rule starts unticked if it uses an MSI product code. The install context is only a
+  note, as it has to match the script. Requirements, return codes and the logo are not tested yet.
+- **Things to check:** lines still naming the old version, files missing from the new `Files`, and changes
+  elsewhere in the old script, which are not carried over.
 - The script as it was is saved in `Documentation`.
-- PSAppDeployToolkit 3 steps are not translated; the log gives the old script's path to copy from.
+- PSAppDeployToolkit 3 steps are not translated: they are added as comments for you to rewrite.
 
-## Update existing
+## Copy
 
-The **Update existing** tab works on a package you already have.
+The **Copy** tab makes a brand new app from the details of one you already have, without leaving the tab. It
+never replaces an existing app (use **Update** for that). The new package goes in a new folder; the original is
+not changed.
 
-**Create copy** makes a new version instead of changing this one. Choose the folder with the new installer and
-check the details; anything different from the original is shown in red. A new binary and a new version are
-required. The copy goes beside the original, with the PSADT files, the new `Files` and the new details, and
-the installer's name changed in the script. The original is not changed. It does not create an app in Intune.
+1. Choose the PSADT folder to copy. A folder on an older toolkit (including version 3) cannot be copied as it
+   is: **Create as PSADT 4.1.8** builds it as a new app in the target settings' folder structure
+   (`<root>\<target>\<vendor>\<product>\<version>`), from a fresh template, with its installer files,
+   SupportFiles and silent install arguments (read from the old script where it has them). The details are
+   editable. For a version 4 package its steps are then offered as in **Import from an earlier version**.
+2. For a folder already on 4.1.8, choose the folder with the new installer, then the installer. Vendor, product
+   name and version are read from it. A new version is required, and anything different from the original is
+   shown in red. If the original's `Files` folder holds more than its installer (licence files, configs,
+   helpers), they are offered as tick boxes, and only what is ticked is copied. Large items start unticked.
+   The copy has the PSADT files, the new `Files` and the new details, with the installer's name changed in the
+   script.
+3. Either way, the new folder then appears below. **Open in VS Code** to check the script, then
+   **Build package** makes the `.intunewin`.
+4. **Create as new app in Intune** is ticked by default (once Intune is set up). Ticked, **Build package** goes on
+   to create a new app named `DEV: <product> (<version>)`, after you confirm. Intune is searched first: if an app
+   already has that name, you are asked whether to use it with ` PSADT 4.1.8` added (then ` 2`, ` 3`...), and
+   nothing existing is changed. The app is assigned only when its detection rule is real (an MSI product code);
+   otherwise set one in Intune. Unticked, only the `.intunewin` is built.
+## Update
 
-Upload needs a folder on PSAppDeployToolkit 4.1.8 or later. For an older one (including version 3,
-`Deploy-Application.ps1`), **Update to PSADT 4.1.8** builds a new folder beside it, named
-`... (PSADT 4.1.8)`, as a new app would be built: fresh template, the old `Files` and `SupportFiles`, and
-generated commands. Custom steps in the old script are not copied, and the old folder is not changed.
+The **Update** tab works on a package you already have.
+
+Update works on packages already on PSAppDeployToolkit 4.1.8 or later. A folder on an older toolkit (including
+version 3, `Deploy-Application.ps1`) is refused here: bring it up to 4.1.8 from the **Copy** tab.
 Replacing a version 3 app in Intune also changes its setup file and install and uninstall commands.
 
 1. Choose the PSADT folder, or the app folder that holds it in `Source`. The vendor, name and version
    are read from the script.
 2. With Intune set up, the app is looked up. One exact match (name, version, publisher) is selected for
    you; otherwise choose it, or **Do not upload**.
-3. **Update binary** replaces everything in `Files` with the contents of a folder you choose, after you
-   confirm. The old files are kept beside the PSADT folder as `<name> Files.previous`. You are told if the
-   script names files the new folder does not have; the script is not changed for you.
+3. **Update binary** copies the contents of a folder you choose into `Files`, after you confirm. Files with the
+   same name are replaced, and **everything else in `Files` is left alone**. Any other files (the old installer,
+   for one, and supplementary files) are listed in the dialog with tick boxes, all unticked: tick one to remove
+   it from the package, so the `.intunewin` does not grow. A removed file is kept only in `Files.previous`, the
+   old `Files` folder kept beside the PSADT folder as `<name> Files.previous`. The new installer's vendor,
+   product name and version must be the package's own; if they differ, the update is refused and you are
+   pointed to the **Copy** tab (a detail the installer does not state is not a difference). You are told if
+   the script names old files the new folder does not have; the script is not changed for you.
 4. **Open in VS Code** to edit, then **Regenerate**. The new `.intunewin` goes in the `Package` folder
    beside the PSADT folder; the old one is kept as `*.previous.intunewin`.
 5. After you confirm, the package of the existing Intune app is **replaced**. The confirmation lists its
    assignments. Assignments and detection rules are not changed; a changed script version also updates
-   the app's version in Intune. Apps not packaged by PSADT are refused.
+   the app's version in Intune. Apps not packaged by PSADT are refused, unless you press **Force update**.
+6. **Force update** appears when the chosen Intune app was packaged around something other than PSADT. It
+   builds the package, then, after you confirm, replaces the app's package and changes its setup file and
+   install and uninstall commands to PSADT's. The confirmation shows the old and new commands. If the
+   commands cannot be changed, the old package is put back.
 
 ## Promote
 
-The **Promote** tab moves apps DEV to UAT to Live, in that order. A UAT app can also go back to DEV; once
+The **Manage** tab moves apps DEV to UAT to Live, in that order. A UAT app can also go back to DEV; once
 Live, an app stays Live.
 
 - **Find apps** lists the Win32 apps named `DEV: ` or `UAT: `, with the versions of the same app at each
@@ -209,13 +249,18 @@ Live, an app stays Live.
   promotion is allowed. Intune's reporting can lag behind devices.
 - **Back to DEV** renames `UAT: ` to `DEV: `. It offers, unticked, to remove the UAT groups, and to assign
   the DEV group from settings if it is not already assigned. Install failures do not stop it.
-- An app with the placeholder detection rule cannot be promoted.
+- An app with the placeholder detection rule cannot be promoted. Neither can one with no assignments, such as
+  an app left unassigned after **Use dummy**: assign it in Intune once its package is right.
 - The app registration must be allowed to read groups (`Group.Read.All`).
+- **Create groups**: when no group is found and this is ticked, promoting first creates the expected group
+  (a security group, named as shown) and assigns it. This needs `Group.ReadWrite.All`, and is not tested yet.
+  If the group cannot be created, nothing is changed.
 
 ## Sign-in
 
-You sign in through the browser once, and it is kept while the app is open. If Intune is set up and
-**Test connection** has passed, this happens at launch; building does not wait for it. An expired token is
+You sign in through the browser once, and it is kept while the app is open. The app does not sign in at
+launch: the browser opens the first time you do something that needs Intune, such as searching for an app,
+uploading or promoting. Building a package without uploading never asks. An expired token is
 refreshed silently where possible. **Test connection** always signs in afresh. The token stays in memory
 and is gone when the app closes.
 Each upload or package replacement starts with a renewed token, and a long one renews it again as it goes.
@@ -325,7 +370,7 @@ register apps and grant admin consent.
    | `DeviceManagementApps.ReadWrite.All` | Read, create, update and assign apps |
    | `DeviceManagementConfiguration.ReadWrite.All` | Requested by the IntuneWin32App sign-in |
    | `DeviceManagementRBAC.Read.All` | Requested by the IntuneWin32App sign-in |
-   | `Group.Read.All` | Find groups, for assigning and **Promote** |
+   | `Group.Read.All` | Find groups, for assigning and **Manage** |
    | `offline_access` | Keep a long upload signed in |
 
 6. Choose **Grant admin consent** and check each permission shows as granted.
@@ -338,7 +383,9 @@ needs an Intune role that can manage apps.
 ## Upload to Intune
 
 After building, the output lists the app details, requirements and detection rule, for adding the app
-by hand. **Upload to Intune** appears once **Test connection** has passed for the tenant and client ID.
+by hand. **Upload to Intune** appears once **Test connection** has passed for the tenant and client ID. Until
+then everything else that talks to Intune is hidden too: the **Manage** tab, the group settings, searching
+Intune on **Update**, and the Intune side of **Import**.
 Tick it to create a new app after building; its name is prefixed `DEV: `. It needs the `IntuneWin32App` module and
 an [app registration](#create-the-app-registration-in-entra-id) (tenant ID and client ID in settings; **Test connection** checks the sign-in). The app is only assigned if you name a group
 and the detection rule is real (not the placeholder). The app's icon is included (see [Icons](#icons)), and
@@ -349,34 +396,101 @@ They are added to the new app before it is assigned; if that fails, it is left u
 dependencies automatically** is ticked by default; unticked, a dependency is only checked for. The choice
 is cleared when you pick another installer.
 
-The new app's **Owner** and **Developer** are the signed-in person's display name, or the user name if there
-is none. The PSADT script author is the same.
+The new app's **Owner** is the signed-in person's display name, or the user name if there is none. The PSADT
+script author is the same.
 
 Once saved or tested, the tenant and client ID show only their first 6 characters; **Change** replaces
 one. Both are encrypted in the settings file, so only the same user on the same computer can read them.
 
+## What if...
+
+An idea for later. It is not built, and it is not part of the app today.
+
+What if an AI agent, set up with care and given only the access it needs, could test a package on a separate
+test device for you? In outline:
+
+- It installs the package on the test device in the system context, the way Intune does.
+- It checks the install really worked: a clean exit, nothing worrying in the logs, and the app is there.
+- It watches what the install changed (files, registry keys, the Add/Remove Programs entry, the MSI product
+  code) and suggests a **detection rule** from that, in place of a placeholder.
+- It uninstalls, checks nothing was left behind, and puts the device back as it was.
+
+The detection rule is the part I would most like help with. It is easy to get wrong by hand, and a poor rule is a
+classic reason an app keeps reinstalling or never shows as installed. Today the app reads rules from Intune or
+takes an MSI's product code, and sometimes all it can offer is a placeholder.
+
+It would only work with guard rails:
+
+- A disposable test device: a virtual machine, Windows Sandbox, or a test PC kept apart from production.
+- A person who approves each step, and who checks a suggested rule before it is used.
+- A way to undo everything afterwards.
+
+It would also not replace a pilot group. A test device is not enrolled in your tenant, so it cannot check
+requirement rules, assignments or dependencies. The aim is to catch the obvious problems sooner, not to
+skip the real test.
+
 ## Tests pending
 
-Tested and working: the **Store app** tab, **Update existing** (repackaging with the new PSADT code to make
-a new `.intunewin`), **Promote**, WIM installs, **Use dummy** and large uploads (the longest can still need a [manual upload](#very-large-apps)).
+Tested and working: **Store App** on **Create**, **Update** (repackaging with the new PSADT code to make
+a new `.intunewin`), **Manage** (promoting), WIM installs, **Use dummy** and large uploads (the longest can still need a [manual upload](#very-large-apps)).
 
 Not yet tested:
 
 - [ ] Steps from an older version: the preview, the result on a device, and the MSI product code and WIM
       mount folder updates
-- [ ] **Create copy** on **Update existing**, including the red highlighting
-- [ ] Updating the binary on **Update existing**
+- [ ] The **Copy** tab, including the red highlighting and the offer of the original's other files
+- [ ] Updating the binary on **Update**
 - [ ] Restart and deferral on a device
 - [ ] Upload with dependencies
-
-## To do
-
-- [ ] Automated group creation for new apps
-- [ ] Import from similar apps: when an installer is chosen, find apps with the same name in the root,
-      including older PSAppDeployToolkit packages, and offer their steps, install details and Intune settings
-      such as detection rules
+- [ ] **Import from an earlier version**: the dialog, PSADT 3 packages, and the Intune requirements, return
+      codes and logo
+- [ ] **Force update** on an app packaged around something other than PSADT
+- [ ] **Create groups** when promoting (needs `Group.ReadWrite.All`)
+- [ ] The installer's **Windows Sandbox** tick box on the scope page (the silent `ENABLESANDBOX=1` switch and the 3010
+      exit code were tried on a Windows 11 Pro PC)
 
 ## Version history
+
+### 1.1.1.24
+
+- **Added:** an optional **Windows Sandbox** switch in the installer, for trying packages. It is a tick box on the
+  scope page (Everyone only, and not on Windows Home), or `ENABLESANDBOX=1` for a silent install. It turns on the
+  Windows Sandbox feature; a restart finishes it. It is not undone when the app is removed. The app does not
+  use Sandbox yet.
+- **Added:** when a restart is needed to finish turning on Windows Sandbox, the install ends with **3010** (restart
+  required), and with 0 once Sandbox is in place. A quiet install never restarts the computer by itself, and
+  Intune treats 3010 as a soft restart.
+- **Not yet:** the tick box does not grey out when Windows cannot run Sandbox (virtualization off in the BIOS, or
+  a virtual machine), and a silent `ENABLESANDBOX=1` on such a PC still ends with 3010.
+- **Added to this page:** a **What if...** section.
+
+### 1.1.1.23
+
+- **Changed:** **Update binary** copies the new files into `Files`, replacing files of the same name, and leaves
+  every other file alone. Those other files (the old installer, for one) are listed with unticked boxes: tick
+  one to remove it from the package, and it stays in `Files.previous`. An installer with a different vendor,
+  product name or version is refused (use **Copy**).
+- **Changed:** the app no longer signs in to Intune when it starts. The browser opens the first time an action
+  needs Intune, and the sign-in is then reused.
+- **Changed:** the tabs are now **Create**, **Copy**, **Update** and **Manage**. **New app** and **Store app** are
+  one tab, **Create**, with an **App type** box (Standard App or Store App); **Promote** is now **Manage**.
+- Added when the MSI was replaced, under the same number: **Update existing** is now **Update**, and **Copy** is
+  its own tab. Copy still needs a new installer, and offers the original's other files from `Files`.
+- Added when the MSI was replaced: everything that talks to Intune (the **Promote** tab and the group settings,
+  as well as upload) stays hidden until the tenant ID and app registration are set up and **Test connection**
+  has passed.
+- **Import from an earlier version** replaces the steps offer on **New app**: it finds earlier packages of the
+  same app under the root by app name only (PSADT 3 included), and, when uploading, the same-named app in
+  Intune. Steps, install-session settings, custom functions, files and Intune settings are tick boxes, and
+  nothing is changed unless ticked. See [Import from an earlier version](#import-from-an-earlier-version).
+- **Force update** on **Update** for an Intune app packaged around something other than PSADT: it
+  replaces the package and changes its commands to PSADT's, after showing the old and new ones.
+- **Create groups** tick box on **Promote**: creates the expected group when none is found. Needs
+  `Group.ReadWrite.All`; not tested yet.
+- **Use dummy:** if replacing the dummy package fails, a popup says to replace it by hand in the Intune portal.
+- **Promote:** an app with no assignments cannot be promoted, so an unfinished dummy app cannot go forward.
+- **Changed:** new apps get an **Owner** only; **Developer** is no longer set.
+- Fixed a crash in the steps offer on scripts without separator lines.
 
 ### 1.1.1.22
 
@@ -441,7 +555,7 @@ Not yet tested:
 
 - **Update existing** tab: edit a PSADT folder, regenerate the `.intunewin` and, after confirmation,
   replace the package of the matching Intune app.
-- **Update to PSADT 4.1.8** for older folders, including version 3. Upload is locked until updated.
+- **Create as PSADT 4.1.8** (Copy tab) for older folders, including version 3. Update only opens packages already on 4.1.8.
 
 ### 1.1.1.16
 
