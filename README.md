@@ -11,6 +11,10 @@
 >
 > The installer and binaries are not code-signed yet, so Windows SmartScreen may warn you when you run the MSI.
 >
+> **What has and has not been tested.** Each individual function has been tested and works. The **full flow end to end** (for example
+> Windows Sandbox test, build, push to Intune, then promote through DEV, UAT and Live) has **not yet been tested as one run**. Treat it as a beta
+> until it has.
+>
 > Feedback and bug reports are welcome as [issues](https://github.com/Yreawl/Intune-App-Manager/issues).
 
 Application Manager for Intune takes the repetitive work out of application packaging. Point it at an
@@ -24,7 +28,7 @@ then helps you look after it for the rest of its life.
   dependencies and logo.
 - **New versions made easy.** Copy a package, drop in the new binary and see what changed.
 - **Restarts handled politely.** Let users defer, then restart on a countdown.
-- **Publish without the clicking.** Upload straight to Intune with dependencies, assign to your DEV group,
+- **Publish without the clicking.** Upload straight to Intune, assign to your DEV group,
   and get a duplicate check before you add the same version twice.
 - **Update with confidence.** Swap in a new installer, edit and repackage, then replace the content of the
   existing app. Its assignments stay where they are.
@@ -51,8 +55,12 @@ takes care of the routine so your time goes on the apps that need you.
 
 ## About
 
-Application Manager for Intune (project name Intune-AppBuilderUI) is a standalone WinUI 3 app that
+Application Manager for Intune is a standalone WinUI 3 app that
 packages applications for Microsoft Intune with PSAppDeployToolkit and manages them afterwards.
+
+## Security information for reviewers
+
+If a security or operations team has to approve this tool, give them **[docs/SECOPS.md](docs/SECOPS.md)**. It lists what the app and the installer do, what they connect to (Microsoft Graph, and little else), the permissions asked for, what is checked (PowerShell module hashes, the packaging tool's signature, Store package digests), how the optional Windows Sandbox feature is locked down, what security tools may flag and why (`start-system-shell.ps1`), and what is not done yet (code signing, and an EDR test). It sends no telemetry and uses no client secret.
 
 ## What it does
 
@@ -304,7 +312,11 @@ The app reads the MSI's tables directly. Nothing is installed or run.
   product code, then a placeholder. With several programs you must choose one. Shortcuts to files with
   no version, or in folders only known at install time, are not offered; per-user folders are offered
   only in user context.
-- **Prerequisites:** likely requirements such as .NET or Visual C++ are listed in the output and saved
+- **Installer options:** choosing an MSI opens a window of the options it offers on its own install pages (tick boxes,
+  radio buttons and text fields, with the installer's wording). **Use these** writes the chosen ones into the silent arguments;
+  an option that is on by default and unticked is written as `NAME=""`. The **Installer options...** button opens it again.
+  The MSI has no list of its options, so this reads its dialog tables: options with no page of their own, feature choices
+  (`ADDLOCAL`) and EXE installers are not covered.- **Prerequisites:** likely requirements such as .NET or Visual C++ are listed in the output and saved
   as `Documentation\MSI prerequisites.txt`. These are hints: custom actions and bootstrappers are not
   examined.
 
@@ -337,6 +349,46 @@ Icons apply when **Upload to Intune** is ticked. The icons location is `<root>\I
 Icons are saved at the size stored in the installer; the app warns below 128 px. A setup EXE may carry
 the installer maker's icon, so check it on the form. Store packages use their own logo; other types have no extraction.
 
+## Package look: colour and images
+
+Two **Target settings** set how every new package looks. **Accent colour** is the colour of the package's windows
+(`FluentAccentColor` in `Config\config.psd1`): type a hex value or use **Pick colour**; the default is `#DF0030`.
+**Template images folder** is where the template's `.png` images come from (the PSADT `Assets` files, such as the logo and banner):
+**Browse** to choose, or leave it empty to use `Template\Assets` under the target root. Save settings to keep them.
+
+## Testing in Windows Sandbox (experimental)
+
+> **Experimental.** This feature is new, has had little testing, and may change or misbehave. The installer's Sandbox tick box, the
+> **Test in Windows Sandbox** button and the scripts that run inside Sandbox are all part of it. Use it on a test PC, and treat what
+> it shows as a guide, not proof, until you have also tried the package on a real test device.
+
+This needs Windows Pro, Enterprise or Education with virtualization on, and an all-users install of the app with
+**Also turn on Windows Sandbox** ticked (or `ENABLESANDBOX=1`), then a restart. Without that, the button is not shown.
+On a Windows 365 Cloud PC it needs an Enterprise Cloud PC with at least 4 vCPUs (nested virtualization); this has not been tried.
+
+1. On **Create**, fill in the form and click **Test in Windows Sandbox** (beside **Build package**). The package is built into
+   `C:\ProgramData\T.G.L\Application Manager for Intune\SandboxTest\package\<vendor product version>`, not its real folder.
+2. Windows Sandbox starts (not again if it is open) and the test folder opens in VS Code. A PowerShell window opens in the
+   package folder running as **SYSTEM**, as Intune runs it (check with `whoami`).
+3. In the SYSTEM window, go to the package's `Source` folder (it starts there when it is the only package in the test folder:
+   `C:\AppTestPackage\<vendor product version>\Source`) and run the full PSADT command:
+   `.\Invoke-AppDeployToolkit.ps1 -DeploymentType Install -DeployMode Interactive`, then the same with `-DeploymentType Uninstall`.
+4. To fix something, edit the files in the test folder on your PC and run it again. Nothing in Sandbox is kept.
+5. When it works, close Sandbox and click **Continue**. The tested package replaces the one in its real folder and the usual
+   edit pause, build and upload follow. **Cancel** deletes the test copy and leaves the real folder alone. **Start Windows
+   Sandbox** starts it again if you closed it.
+
+The installer makes the folders, the editable scripts (in `SandboxTest\scripts`; edit them to change what the sandbox does, except `start-system-shell.ps1`, which the app checks against its shipped copy at every start and puts back if it was changed) and the
+**IntuneAppManagerUsers** group that lets ordinary users edit them. Removing the app can turn Sandbox off again and remove all of
+this (the **Remove configurations** tick box on the remove page). The Sandbox has no network.
+
+**For security reviewers: the SYSTEM window.** To test as Intune runs a package, the Sandbox start-up script
+`start-system-shell.ps1` (in `SandboxTest\scripts` on the host) opens a PowerShell window **as SYSTEM** inside the sandbox. It does
+what `PsExec -s -i` does: a one-off scheduled task runs the script as SYSTEM, which duplicates SYSTEM's token and starts PowerShell
+in the signed-in session (`DuplicateTokenEx`, `CreateProcessAsUser`). It runs only inside Windows Sandbox, a throwaway VM with no
+network, whose user is already an administrator, and nothing is kept. It never runs on the host. But the **file** is on the host,
+and security tools that scan files may report it as a SYSTEM-token tool. That is expected and by design: it is called out here,
+not hidden, changed or restricted. It is installed only with the Sandbox option, and removing the option or the app removes it.
 ## Prerequisites
 
 The app checks for these and offers to get them:
@@ -391,10 +443,9 @@ an [app registration](#create-the-app-registration-in-entra-id) (tenant ID and c
 and the detection rule is real (not the placeholder). The app's icon is included (see [Icons](#icons)), and
 `<root>\Template\OOBEComplete.ps1` is added as a requirement when present.
 
-**Select dependencies** (shown when uploading) lists your Win32 apps with a search box and tick boxes.
-They are added to the new app before it is assigned; if that fails, it is left unassigned. **Install
-dependencies automatically** is ticked by default; unticked, a dependency is only checked for. The choice
-is cleared when you pick another installer.
+**List dependencies** (shown when uploading) lists your Win32 apps with a search box and tick boxes. For now they are only
+listed: the choice is written to `Documentation\Dependencies.txt` in the package and the log, and no dependency links are
+created between apps in Intune. The choice is cleared when you pick another installer.
 
 The new app's **Owner** is the signed-in person's display name, or the user name if there is none. The PSADT
 script author is the same.
@@ -429,28 +480,61 @@ It would also not replace a pilot group. A test device is not enrolled in your t
 requirement rules, assignments or dependencies. The aim is to catch the obvious problems sooner, not to
 skip the real test.
 
-## Tests pending
-
-Tested and working: **Store App** on **Create**, **Update** (repackaging with the new PSADT code to make
-a new `.intunewin`), **Manage** (promoting), WIM installs, **Use dummy** and large uploads (the longest can still need a [manual upload](#very-large-apps)).
-
-Not yet tested:
-
-- [ ] Steps from an older version: the preview, the result on a device, and the MSI product code and WIM
-      mount folder updates
-- [ ] The **Copy** tab, including the red highlighting and the offer of the original's other files
-- [ ] Updating the binary on **Update**
-- [ ] Restart and deferral on a device
-- [ ] Upload with dependencies
-- [ ] **Import from an earlier version**: the dialog, PSADT 3 packages, and the Intune requirements, return
-      codes and logo
-- [ ] **Force update** on an app packaged around something other than PSADT
-- [ ] **Create groups** when promoting (needs `Group.ReadWrite.All`)
-- [ ] The installer's **Windows Sandbox** tick box on the scope page (the silent `ENABLESANDBOX=1` switch and the 3010
-      exit code were tried on a Windows 11 Pro PC)
-
 ## Version history
 
+### 1.1.1.26
+
+The first full release of the beta. It includes everything from the 1.1.1.25 test build, which was never released. It is still a beta: each function has been tested, but the full flow from end to end has not yet been tested as one run. The Windows Sandbox features in it (installer tick box, test button, scripts) are experimental.
+
+- **Changed:** the Start menu shortcut for Windows Sandbox is now called **Application Manager for Intune - Sandbox** (it was **Test a package in Windows Sandbox**; an upgrade removes the old one).
+- **Added:** [security information for reviewers](docs/SECOPS.md): what the app and installer do, connect to, check and do not do yet.
+
+- **Security:** the app writes the whole Windows Sandbox start file itself (network, clipboard, microphone, camera, printers and GPU all off; only the memory can be set, 2048 to 16384 MB), checks the shared copy before use and stays off until a changed one is fixed; PowerShell modules are checked against a pinned SHA-256 after install; the packaging tool must be signed by exactly Microsoft Corporation.
+- **Security:** the Sandbox test folders are checked for unexpected items (links, extra files) before Sandbox starts, and the uninstaller deletes them without ever following a link.
+- **Uninstall:** removes the PowerShell modules the installer itself put there (the exact versions, nothing else), with a tick box on the remove page; `REMOVEMODULES=0` keeps them.
+
+- **Fixed:** installing over a copy of the app that was running could leave files to be deleted at the next restart, so the app would not
+  start and showed "You must install .NET Desktop Runtime to run this application". The installer now closes the app first (asking when it has
+  a screen, without asking when quiet) and removes an older copy only after the new files are written. **Repair** fixes an install that is already damaged.
+- **Changed:** the search for earlier packages is much faster on a network share. Each folder is listed once instead of being probed
+  five times, and the first levels of the target root are searched side by side. The same packages are found.
+- **Added (experimental):** [Windows Sandbox testing](#testing-in-windows-sandbox-experimental) in the app. A **Test in Windows Sandbox** button beside
+  **Build package** (shown when the installer has set Windows Sandbox up) builds the package into the **Windows Sandbox Test**
+  folder, starts Sandbox if it is not open and opens the test folder in VS Code. A window explains the steps. Sandbox opens a
+  PowerShell that really runs as SYSTEM, in the package folder, where you run PSADT's own
+  `.\Invoke-AppDeployToolkit.ps1 -DeploymentType Install -DeployMode Interactive` (no helper commands). **Continue** puts the tested package in its real folder; **Cancel** throws the test copy away.
+- **Added:** [Installer options](#msi-packages) for an MSI. Choosing an MSI opens a window of the options it offers on its own
+  install pages (tick boxes, radio buttons and text fields, in the installer's own words); the ones you choose are written into the
+  silent install arguments, such as `ENABLESANDBOX=1`. Options on removal, repair and maintenance pages and the engine's own
+  properties are left out. The **Installer options...** button opens it again.
+- **Added:** two Target settings, the [accent colour](#package-look-colour-and-images) of the package windows (colour picker and hex box,
+  written to `FluentAccentColor` in each package's `Config\config.psd1`, default #DF0030) and the **template images folder**
+  (empty keeps using `Template\Assets` under the target root). Both were fixed in the program before.
+- **Changed:** **Select dependencies** is now **List dependencies**: the chosen apps are written to `Documentation\Dependencies.txt` and the log, and no dependency links are created in Intune. The **Install dependencies automatically** box is gone.
+- **Changed:** on **Copy**, the vendor, product name and version come from the installer (MSI or EXE), not from the PSADT script;
+  the script's own values sit in brackets beside each title, for example `Vendor (PSADT: Acme)`, and a box that differs is red.
+  For an older PSADT folder, **Choose another folder** takes the installer from a different folder (the old Files folder is still the
+  starting point). Only the SupportFiles and the silent install arguments are carried over from the old package.
+- **Added:** the search for earlier packages has its own **Earlier versions** light and writes its progress to the log (a count of
+  folders searched). A Target setting, **Search for earlier PSADT packages when building**, turns the search on (it is off by default, as it can be
+  slow); when on it looks only in the root\target folder. The **Carry over** button always searches the whole target root.
+- **Changed:** on **Manage**, a group fits when it holds every word of the group pattern and the app name, in any order and
+  anywhere in its name (so `CG-APP-UAT` finds `CG-APP-UAT-App Name and extras` and `CG-APP-App Name extras UAT`). Spaces and
+  punctuation are still ignored.
+- **Added (experimental):** installer, with Sandbox: the **IntuneAppManagerUsers** local group (Users is its first member; an enterprise can swap in
+  its own accounts), the Sandbox test folders and editable scripts under `C:\ProgramData\T.G.L\Application Manager for Intune\SandboxTest`,
+  and a **Test a package in Windows Sandbox** shortcut. Both Start menu shortcuts sit in one **Application Manager for Intune** folder.
+- **Added:** on removal the installer undoes what it did: **Also turn off Windows Sandbox** (only if this installer turned it on) and
+  **Remove configurations** (the Sandbox test folders, even edited ones, and the group). Both are on by default, so Windows' own
+  Uninstall, which uses the basic interface and shows no pages, does it too. Choose **Modify** to untick them, or pass
+  `REMOVESANDBOX=0` and/or `REMOVECONFIG=0`. The Modify button is back.
+- **Changed:** the Sandbox tick box greys out on Windows Home and when virtualization is off in the BIOS, and comes back when
+  Everyone is chosen again. A restart that is needed (turning Sandbox on or off) ends in Windows' own prompt for the basic and full
+  interfaces; only a quiet `/qn` install or removal stays silent and ends with 3010. No PowerShell windows flash during the install.
+- **Fixed:** removing the app turned Sandbox off only after deleting the note that says this installer turned it on, so Sandbox
+  was always left on. **Continue** after a Sandbox test failed with a thread error (0x8001010E). Installer errors 2732 (the
+  virtualization check) and 1603 (group description over the 48-character limit); the registry values the installer writes were wiped by
+  the Sandbox step.
 ### 1.1.1.24
 
 - **Added:** an optional **Windows Sandbox** switch in the installer, for trying packages. It is a tick box on the
